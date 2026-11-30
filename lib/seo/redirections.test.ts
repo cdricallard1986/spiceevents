@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { OPTIONS } from "@/contenu/options";
 import { routing } from "@/i18n/routing";
-import { ANCIENNES_OPTIONS, ANCIENNES_PAGES, ARTICLES_RETIRES, DOMAINE_ANGLAIS, OPTIONS_RETIREES, SLUGS_OPTIONS, redirections, redirectionsTraductions } from "./redirections";
+import { ADRESSES_COLLEES, ANCIENNES_OPTIONS, ANCIENNES_PAGES, ARTICLES_RETIRES, DOMAINE_ANGLAIS, OPTIONS_RETIREES, SLUGS_OPTIONS, redirections, redirectionsTraductions } from "./redirections";
 
 /** Chemins internes FR valides, dynamiques résolus avec les vrais slugs d’options. */
 const cheminsValides = new Set<string>([
@@ -110,6 +110,17 @@ describe("redirections 301", () => {
     expect(match(liste[amp].source)("/blog/livre-d-or-audio")).toBe(false);
     const retire = Object.keys(ARTICLES_RETIRES)[0];
     expect(liste.find((r) => r.source === `/blog/${retire}.amp`)?.destination).toBe(ARTICLES_RETIRES[retire]);
+  });
+
+  it("rattrapent les liens mal saisis de l’ancien site (deux adresses collées)", async () => {
+    // @ts-expect-error module interne de Next sans déclaration de types
+    const { match } = (await import("next/dist/compiled/path-to-regexp")) as { match: (motif: string) => (adresse: string) => unknown };
+    const regle = liste.find((r) => r.source.startsWith("/performances-techniques-son-and-lumiereshttp"))!;
+    expect(regle.destination).toBe("/son-et-lumiere");
+    // Adresse relevée en 404 par Google (novembre 2026).
+    expect(match(regle.source)("/performances-techniques-son-and-lumiereshttps://www.spiceevents.fr/performances-techniques-son-and-lumieres")).toBeTruthy();
+    expect(match(regle.source)("/performances-techniques-son-and-lumieres")).toBe(false);
+    expect(Object.keys(ADRESSES_COLLEES)).toHaveLength(3);
   });
 
   it("ne redirigent pas une page vers elle-même", () => {

@@ -131,6 +131,17 @@ export function redirectionsTraductions(): Redirection[] {
   return liste;
 }
 
+/**
+ * Liens mal saisis dans l’ancien site (deux adresses collées : « …lumiereshttps://… »),
+ * que Google continue de visiter : début d’adresse → page visée. Tout ce qui suit
+ * le début est accepté (« :reste »).
+ */
+export const ADRESSES_COLLEES: Record<string, string> = {
+  "/performances-techniques-son-and-lumiereshttp": "/son-et-lumiere",
+  "/performances-techniques-son-and-lumieresVV": "/son-et-lumiere",
+  "/booking-djhttp": "/mariages",
+};
+
 export function redirections(): Redirection[] {
   const liste: Redirection[] = [
     {
@@ -140,6 +151,9 @@ export function redirections(): Redirection[] {
       permanent: true,
     },
   ];
+  for (const [debut, destination] of Object.entries(ADRESSES_COLLEES)) {
+    liste.push({ source: `${debut}:reste(.*)`, destination, permanent: true });
+  }
   for (const [source, destination] of Object.entries(ANCIENNES_PAGES)) {
     liste.push({ source, destination, permanent: true });
   }
