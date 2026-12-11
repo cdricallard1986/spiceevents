@@ -194,9 +194,33 @@ export function validerDemande(brut: Record<string, unknown>, maintenant: Date =
   return { ok: false, langue, erreurs };
 }
 
-/** Champ piège rempli, ou formulaire envoyé trop vite : ce n’est pas un humain. */
+/** Texte comparable : sans accents, casse, ponctuation ni espaces superflus. */
+function comparable(texte: string): string {
+  return texte
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .toLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .trim();
+}
+
+/**
+ * Lieu qui reprend le nom de l’expéditeur (« Lukas Weber » dans le champ Lieu) :
+ * signature des robots de démarchage qui remplissent chaque champ texte avec le
+ * nom (relevé sur 3 demandes sur 3 entre fin novembre et décembre 2026). Un
+ * couple n’écrit pas son propre nom à la place du lieu.
+ */
+export function lieuEstLeNom(demande: Pick<Demande, "prenoms" | "nom" | "lieu">): boolean {
+  if (!demande.lieu) return false;
+  const lieu = comparable(demande.lieu);
+  const prenoms = comparable(demande.prenoms);
+  const nom = comparable(demande.nom);
+  return lieu !== "" && (lieu === `${prenoms} ${nom}` || lieu === `${nom} ${prenoms}`);
+}
+
+/** Champ piège rempli, formulaire envoyé trop vite, ou lieu rempli avec le nom : ce n’est pas un humain. */
 export function estRobot(demande: Demande): boolean {
-  return demande.site_web.trim() !== "" || demande.envoye_le - demande.ouvert_le < DELAI_MINIMUM_MS;
+  return demande.site_web.trim() !== "" || demande.envoye_le - demande.ouvert_le < DELAI_MINIMUM_MS || lieuEstLeNom(demande);
 }
 
 /** Lit les champs connus d’un FormData, en texte (un fichier envoyé à la place compte pour vide). */

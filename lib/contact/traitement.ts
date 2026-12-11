@@ -9,7 +9,7 @@ import { estRobot, validerDemande, type Champ, type Demande, type ErreursChamps,
  * les vrais (Supabase, Resend), les tests des faux. Ordre :
  *
  * 1. validation Zod (erreurs par champ) ;
- * 2. robot (champ piège, envoi en moins de 3 s) → « succès » silencieux ;
+ * 2. robot (champ piège, envoi en moins de 3 s, lieu = nom) → « succès » silencieux ;
  * 3. limitation par IP (empreinte HMAC) ;
  * 4. insertion en base ;
  * 5. email à Cédric ;
@@ -128,7 +128,7 @@ export async function traiterDemande(brut: Record<string, string>, d: Dependance
 
   // 2. Robot : on répond « succès » pour ne pas lui apprendre à contourner le filtre.
   if (estRobot(demande)) {
-    d.journal.info("[contact] Envoi automatique ignoré (champ piège ou envoi trop rapide).");
+    d.journal.info("[contact] Envoi automatique ignoré (champ piège, envoi trop rapide ou lieu rempli avec le nom).");
     return { statut: "succes" };
   }
 

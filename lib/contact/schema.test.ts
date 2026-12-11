@@ -185,6 +185,20 @@ describe("estRobot", () => {
   it("repère un horodatage d’envoi antérieur à l’ouverture", () => {
     expect(estRobot(demande({ ouvert_le: "2000000", envoye_le: "1000000" }))).toBe(true);
   });
+
+  it("repère le démarchage automatique qui met le nom dans le lieu (cas réels de 2026)", () => {
+    expect(estRobot(demande({ prenoms: "Lukas", nom: "Weber", lieu: "Lukas Weber" }))).toBe(true);
+    expect(estRobot(demande({ prenoms: "Sandra", nom: "Ortega", lieu: "sandra  ORTEGA" }))).toBe(true);
+    expect(estRobot(demande({ prenoms: "Redouane", nom: "Boualili", lieu: "Boualili Redouane" }))).toBe(true);
+    expect(estRobot(demande({ prenoms: "Hélène", nom: "Durand", lieu: "Helene Durand." }))).toBe(true);
+  });
+
+  it("laisse passer un vrai lieu, même s’il contient le nom", () => {
+    expect(estRobot(demande({ prenoms: "Julie", nom: "Martin", lieu: "Château de Chantilly" }))).toBe(false);
+    expect(estRobot(demande({ prenoms: "Julie", nom: "Martin", lieu: "Chez Julie Martin, Lagny" }))).toBe(false);
+    expect(estRobot(demande({ prenoms: "Julie", nom: "Martin", lieu: "Martin" }))).toBe(false);
+    expect(estRobot(demande({ prenoms: "Julie", nom: "Martin", lieu: "" }))).toBe(false);
+  });
 });
 
 describe("normaliserTelephone", () => {
