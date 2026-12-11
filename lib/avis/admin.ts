@@ -1,6 +1,7 @@
 import type { ErreursAvis } from "./schema";
 import { estEmplacementUnique, type Categorie, type Source } from "./constantes";
 import type { Avis } from "./types";
+import { ETAT_REPLI, retenues, type EtatRecherche } from "@/lib/recherche/serveur";
 
 /**
  * Logique pure de la liste des avis du back office (filtres, ordre,
@@ -26,15 +27,21 @@ export function trierAvis(liste: readonly Avis[]): Avis[] {
   return [...liste].sort((a, b) => a.ordre - b.ordre || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
 }
 
-export function filtrerAvis(liste: readonly Avis[], f: FiltresAvis): Avis[] {
+/**
+ * Avis affichés. La recherche vient de la base (`etat`, voir
+ * lib/recherche/serveur.ts) ; sans réponse de la base, filtrage local sur les
+ * auteurs. L'ordre reste celui du site, même pendant une recherche : les
+ * flèches échangent un avis avec son voisin dans la liste affichée.
+ */
+export function filtrerAvis(liste: readonly Avis[], f: FiltresAvis, etat: EtatRecherche = ETAT_REPLI): Avis[] {
   const recherche = normaliserRecherche(f.recherche);
-  return trierAvis(liste).filter(
+  const filtres = trierAvis(liste).filter(
     (a) =>
       (f.categorie === "toutes" || a.categorie === f.categorie) &&
       (f.statut === "tous" || (f.statut === "publies") === a.publie) &&
-      (f.source === "toutes" || a.source === f.source) &&
-      (recherche === "" || normaliserRecherche(a.auteurs).includes(recherche)),
+      (f.source === "toutes" || a.source === f.source),
   );
+  return retenues(filtres, etat, (a) => recherche === "" || normaliserRecherche(a.auteurs).includes(recherche));
 }
 
 /** Les filtres sont-ils ceux par défaut ? */

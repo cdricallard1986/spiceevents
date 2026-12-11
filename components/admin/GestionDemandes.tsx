@@ -1,7 +1,10 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useRef, useState } from "react";
 import { useModalAutosave } from "@/hooks/useModalAutosave";
+import { useRechercheServeur } from "@/hooks/useRechercheServeur";
+import { chargerDemandes, chercherDemandes } from "@/lib/recherche/navigateur";
+import { ajouterManquantes, type Chercheur } from "@/lib/recherche/serveur";
 import { LIBELLES_TYPE } from "@/lib/contact/constantes";
 import {
   FILTRES_PAR_DEFAUT,
@@ -29,6 +32,15 @@ import { Modale } from "./Modale";
 import { PillStatut } from "./PillStatut";
 import { useToasts } from "./Toasts";
 
+/**
+ * Recherche par la base (injectée pour pouvoir tester le composant) : les
+ * identifiants trouvés sur toute la table, puis la relecture des demandes
+ * absentes de la page (au-delà des plus récentes chargées).
+ */
+export type RechercheDemandes = { chercher: Chercheur; charger: (ids: string[]) => Promise<Demande[]> };
+
+const RECHERCHE_PAR_DEFAUT: RechercheDemandes = { chercher: chercherDemandes, charger: chargerDemandes };
+
 /** Server Action (injectée pour pouvoir tester le composant). */
 export type ActionsDemandes = {
   enregistrer: (entree: { id: string } & FormulaireSuivi) => Promise<ResultatSuivi>;
@@ -54,15 +66,41 @@ export function nomComplet(d: Pick<Demande, "prenoms" | "nom">): string {
  * Liste des demandes de contact du back office : filtres par statut (avec
  * compteurs), recherche, pagination, avertissement si l’email de notification
  * n’est pas parti, et fiche en modale auto-enregistrée (statut, note interne).
+ * La recherche passe par la base (`recherche`, null : filtrage local seul).
  */
-export function GestionDemandes({ demandesInitiales, actions }: { demandesInitiales: Demande[]; actions: ActionsDemandes }) {
+export function GestionDemandes({
+  demandesInitiales,
+  actions,
+  recherche: rechercheBase = RECHERCHE_PAR_DEFAUT,
+}: {
+  demandesInitiales: Demande[];
+  actions: ActionsDemandes;
+  recherche?: RechercheDemandes | null;
+}) {
   const [liste, setListe] = useState<Demande[]>(demandesInitiales);
+  // Identifiants présents dans la page, lus par la recherche sans la relancer.
+  const presents = useRef(new Set<string>());
+  presents.current = new Set(liste.map((d) => d.id));
   const [filtres, setFiltres] = useState<FiltresDemandes>(FILTRES_PAR_DEFAUT);
   const [page, setPage] = useState(1);
   const [ouverte, setOuverte] = useState<string | null>(null);
 
-  const visibles = useMemo(() => filtrerDemandes(liste, filtres), [liste, filtres]);
-  const compteurs = useMemo(() => compterParStatut(liste, filtres.recherche), [liste, filtres.recherche]);
+  const chercher = useCallback<Chercheur>(
+    async (q) => {
+      if (!rechercheBase) throw new Error("Recherche par la base indisponible.");
+      const ids = await rechercheBase.chercher(q);
+      const manquants = ids.filter((id) => !presents.current.has(id));
+      if (manquants.length > 0) {
+        const lignes = await rechercheBase.charger(manquants);
+        setListe((l) => ajouterManquantes(l, lignes));
+      }
+      return ids;
+    },
+    [rechercheBase],
+  );
+  const recherche = useRechercheServeur(filtres.recherche, rechercheBase ? chercher : null);
+  const visibles = useMemo(() => filtrerDemandes(liste, filtres, recherche), [liste, filtres, recherche]);
+  const compteurs = useMemo(() => compterParStatut(liste, filtres.recherche, recherche), [liste, filtres.recherche, recherche]);
   const pagination = paginer(visibles, page);
   const nbSansEmail = sansEmail(liste).length;
   const demandeOuverte = ouverte ? liste.find((d) => d.id === ouverte) : undefined;

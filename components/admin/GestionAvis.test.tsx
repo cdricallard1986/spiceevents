@@ -42,10 +42,10 @@ function actionsSimulees(surcharges: Partial<ActionsAvis> = {}): ActionsAvis {
   };
 }
 
-function rendre(actions = actionsSimulees(), liste = LISTE) {
+function rendre(actions = actionsSimulees(), liste = LISTE, chercher: ((q: string) => Promise<string[]>) | null = null) {
   render(
     <FournisseurToasts>
-      <GestionAvis avisInitiaux={liste} actions={actions} />
+      <GestionAvis avisInitiaux={liste} actions={actions} chercher={chercher} />
     </FournisseurToasts>,
   );
   return actions;
@@ -218,5 +218,23 @@ describe("GestionAvis — création", () => {
     await waitFor(() => expect(screen.getByLabelText("Texte — français")).toHaveClass("border-erreur"));
     expect(screen.getByRole("alert")).toHaveTextContent("Le texte français de l’avis est obligatoire.");
     expect(window.localStorage.getItem("autosave:avis:nouveau")).not.toBeNull();
+  });
+});
+
+describe("GestionAvis — recherche par la base", () => {
+  it("garde l’ordre du site (les flèches restent justes) et les autres filtres", async () => {
+    const chercher = vi.fn(async () => ["Clémentine & Kévin", "Pierre & Nina"]);
+    rendre(actionsSimulees(), LISTE, chercher);
+    fireEvent.change(screen.getByLabelText("Rechercher (auteurs)"), { target: { value: "kevn" } });
+    await waitFor(() => expect(affiches()).toEqual(["Pierre & Nina", "Clémentine & Kévin"]));
+    expect(chercher).toHaveBeenCalledWith("kevn");
+    fireEvent.change(screen.getByLabelText("Statut"), { target: { value: "publies" } });
+    expect(affiches()).toEqual(["Pierre & Nina"]);
+  });
+
+  it("repli sur le filtrage local si la base ne répond pas", async () => {
+    rendre(actionsSimulees(), LISTE, async () => Promise.reject(new Error("réseau")));
+    fireEvent.change(screen.getByLabelText("Rechercher (auteurs)"), { target: { value: "clementine" } });
+    await waitFor(() => expect(affiches()).toEqual(["Clémentine & Kévin"]));
   });
 });

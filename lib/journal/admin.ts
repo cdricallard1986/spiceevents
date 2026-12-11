@@ -6,6 +6,7 @@ import { estLienAutorise, type Bloc } from "./document";
 import type { ErreursArticle, FormulaireArticle } from "./schema";
 import { slugDepuisTitre } from "./slug";
 import type { LigneArticle, StatutArticle } from "./types";
+import { ETAT_REPLI, appliquerRecherche, type EtatRecherche } from "@/lib/recherche/serveur";
 
 /**
  * Logique pure du journal dans le back office (/admin/journal) : liste,
@@ -65,16 +66,21 @@ export function trierArticlesAdmin<T extends ArticleListe>(liste: readonly T[]):
   });
 }
 
-export function filtrerArticles<T extends ArticleListe>(liste: readonly T[], f: FiltresArticles): T[] {
+/**
+ * Articles affichés. La recherche vient de la base (`etat`, voir
+ * lib/recherche/serveur.ts) : les plus proches d'abord. Sans réponse de la
+ * base, filtrage local sur le titre, dans l'ordre habituel.
+ */
+export function filtrerArticles<T extends ArticleListe>(liste: readonly T[], f: FiltresArticles, etat: EtatRecherche = ETAT_REPLI): T[] {
   const cherche = pourRecherche(f.recherche.trim());
-  return trierArticlesAdmin(
+  const filtres = trierArticlesAdmin(
     liste.filter(
       (a) =>
         (f.statut === "tous" || (f.statut === "brouillons" ? a.statut === "brouillon" : a.statut === "publie")) &&
-        (f.categorie === "toutes" || a.categorie === f.categorie) &&
-        (cherche === "" || pourRecherche(a.titre).includes(cherche)),
+        (f.categorie === "toutes" || a.categorie === f.categorie),
     ),
   );
+  return appliquerRecherche(filtres, etat, (a) => cherche === "" || pourRecherche(a.titre).includes(cherche));
 }
 
 export const LIBELLES_STATUT: Record<StatutArticle, string> = { brouillon: "Brouillon", publie: "Publié" };

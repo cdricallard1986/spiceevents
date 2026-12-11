@@ -1,5 +1,6 @@
 import { LIMITE_NOTE, OBJET_EMAIL, STATUTS, TAILLE_PAGE, type StatutDemande } from "./constantes";
 import type { Demande, SuiviDemande } from "./types";
+import { ETAT_REPLI, appliquerRecherche, retenues, type EtatRecherche } from "@/lib/recherche/serveur";
 
 /**
  * Logique pure de la liste des demandes du back office (filtres, compteurs,
@@ -33,8 +34,14 @@ export function correspond(d: Demande, recherche: string): boolean {
   return champs.some((c) => normaliserRecherche(c).includes(r));
 }
 
-export function filtrerDemandes(liste: readonly Demande[], f: FiltresDemandes): Demande[] {
-  return trierDemandes(liste).filter((d) => (f.statut === "toutes" || d.statut === f.statut) && correspond(d, f.recherche));
+/**
+ * Demandes affichées. La recherche vient de la base (`etat`, voir
+ * lib/recherche/serveur.ts) : les plus proches d'abord. Sans réponse de la
+ * base, filtrage local (`correspond`), les plus récentes d'abord.
+ */
+export function filtrerDemandes(liste: readonly Demande[], f: FiltresDemandes, etat: EtatRecherche = ETAT_REPLI): Demande[] {
+  const parStatut = trierDemandes(liste).filter((d) => f.statut === "toutes" || d.statut === f.statut);
+  return appliquerRecherche(parStatut, etat, (d) => correspond(d, f.recherche));
 }
 
 export function filtresActifs(f: FiltresDemandes): boolean {
@@ -45,10 +52,9 @@ export function filtresActifs(f: FiltresDemandes): boolean {
  * Nombre de demandes par statut (et au total). La recherche s’applique aux
  * compteurs : ils disent combien de résultats chaque onglet montrerait.
  */
-export function compterParStatut(liste: readonly Demande[], recherche = ""): Record<FiltreStatut, number> {
+export function compterParStatut(liste: readonly Demande[], recherche = "", etat: EtatRecherche = ETAT_REPLI): Record<FiltreStatut, number> {
   const compteurs = Object.fromEntries(FILTRES_STATUT.map((s) => [s, 0])) as Record<FiltreStatut, number>;
-  for (const d of liste) {
-    if (!correspond(d, recherche)) continue;
+  for (const d of retenues(liste, etat, (x) => correspond(x, recherche))) {
     compteurs[d.statut] += 1;
     compteurs.toutes += 1;
   }

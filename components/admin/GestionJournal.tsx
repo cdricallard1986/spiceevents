@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
+import { useRechercheServeur } from "@/hooks/useRechercheServeur";
+import { chercherArticles } from "@/lib/recherche/navigateur";
+import type { Chercheur } from "@/lib/recherche/serveur";
 import {
   FILTRES_ARTICLES_PAR_DEFAUT,
   adressePublique,
@@ -36,15 +39,25 @@ function formaterDate(date: string | null): string | null {
  * Liste des articles du back office : brouillons en tête, puis publiés du
  * plus récent au plus ancien ; filtres par statut, catégorie, recherche dans
  * le titre. « Nouvel article » crée aussitôt un brouillon en base et ouvre
- * l’éditeur (/admin/journal/[id]).
+ * l’éditeur (/admin/journal/[id]). La recherche passe par la base
+ * (`chercher`, null : filtrage local seul), les plus proches d’abord.
  */
-export function GestionJournal({ articles, creer }: { articles: ArticleListe[]; creer: () => Promise<ResultatCreationArticle> }) {
+export function GestionJournal({
+  articles,
+  creer,
+  chercher = chercherArticles,
+}: {
+  articles: ArticleListe[];
+  creer: () => Promise<ResultatCreationArticle>;
+  chercher?: Chercheur | null;
+}) {
   const [filtres, setFiltres] = useState<FiltresArticles>(FILTRES_ARTICLES_PAR_DEFAUT);
   const [creation, setCreation] = useState(false);
   const { afficher } = useToasts();
   const router = useRouter();
 
-  const visibles = useMemo(() => filtrerArticles(articles, filtres), [articles, filtres]);
+  const recherche = useRechercheServeur(filtres.recherche, chercher);
+  const visibles = useMemo(() => filtrerArticles(articles, filtres, recherche), [articles, filtres, recherche]);
   const nombres = {
     brouillons: articles.filter((a) => a.statut === "brouillon").length,
     publies: articles.filter((a) => a.statut === "publie").length,

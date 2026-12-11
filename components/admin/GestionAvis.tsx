@@ -2,6 +2,9 @@
 
 import { useMemo, useState } from "react";
 import { useModalAutosave } from "@/hooks/useModalAutosave";
+import { useRechercheServeur } from "@/hooks/useRechercheServeur";
+import { chercherAvis } from "@/lib/recherche/navigateur";
+import type { Chercheur } from "@/lib/recherche/serveur";
 import {
   FILTRES_PAR_DEFAUT,
   filtrerAvis,
@@ -49,15 +52,25 @@ type Ouverte = { type: "edition"; id: string } | { type: "creation" } | null;
 /**
  * Liste des avis du back office : filtres, ordre (flèches), ouverture de la
  * modale d’édition auto-enregistrée, création d’un avis (non publié).
+ * La recherche passe par la base (`chercher`, null : filtrage local seul).
  */
-export function GestionAvis({ avisInitiaux, actions }: { avisInitiaux: Avis[]; actions: ActionsAvis }) {
+export function GestionAvis({
+  avisInitiaux,
+  actions,
+  chercher = chercherAvis,
+}: {
+  avisInitiaux: Avis[];
+  actions: ActionsAvis;
+  chercher?: Chercheur | null;
+}) {
   const [liste, setListe] = useState<Avis[]>(avisInitiaux);
   const [filtres, setFiltres] = useState<FiltresAvis>(FILTRES_PAR_DEFAUT);
   const [ouverte, setOuverte] = useState<Ouverte>(null);
   const [deplacement, setDeplacement] = useState<string | null>(null);
   const { afficher } = useToasts();
 
-  const visibles = useMemo(() => filtrerAvis(liste, filtres), [liste, filtres]);
+  const recherche = useRechercheServeur(filtres.recherche, chercher);
+  const visibles = useMemo(() => filtrerAvis(liste, filtres, recherche), [liste, filtres, recherche]);
   const nbPublies = liste.filter((a) => a.publie).length;
   const avisOuvert = ouverte?.type === "edition" ? liste.find((a) => a.id === ouverte.id) : undefined;
 

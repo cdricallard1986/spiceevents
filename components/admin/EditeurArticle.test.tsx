@@ -239,10 +239,10 @@ describe("GestionJournal — liste", () => {
     { id: "p2", statut: "publie", publie_le: "2026-01-01T00:00:00Z", slug: "recent", titre: "Article récent", categorie: "Conseils mariage", date_publication: "2026-09-01", updated_at: "2026-09-01T00:00:00Z" },
   ];
 
-  function rendreListe(creer = vi.fn(async () => ({ ok: true as const, id: ID }))) {
+  function rendreListe(creer = vi.fn(async () => ({ ok: true as const, id: ID })), chercher: ((q: string) => Promise<string[]>) | null = null) {
     render(
       <FournisseurToasts>
-        <GestionJournal articles={liste} creer={creer} />
+        <GestionJournal articles={liste} creer={creer} chercher={chercher} />
       </FournisseurToasts>,
     );
     return creer;
@@ -265,6 +265,22 @@ describe("GestionJournal — liste", () => {
     expect(titres()).toEqual(["Modifier l’article « Article récent »"]);
     fireEvent.click(screen.getByRole("button", { name: "Effacer les filtres" }));
     expect(titres()).toHaveLength(3);
+  });
+
+  it("recherche par la base : les plus proches d’abord, filtre de statut en plus ; repli local si la base ne répond pas", async () => {
+    const chercher = vi.fn(async (q: string) => {
+      if (q === "panne") throw new Error("réseau");
+      return ["p1", "b1", "p2"];
+    });
+    rendreListe(undefined, chercher);
+    fireEvent.change(screen.getByLabelText("Rechercher (titre)"), { target: { value: "articel" } });
+    await waitFor(() =>
+      expect(titres()).toEqual(["Modifier l’article « Ancien article »", "Modifier l’article « Article sans titre »", "Modifier l’article « Article récent »"]),
+    );
+    fireEvent.click(screen.getByRole("button", { name: /^Publiés/ }));
+    expect(titres()).toEqual(["Modifier l’article « Ancien article »", "Modifier l’article « Article récent »"]);
+    fireEvent.change(screen.getByLabelText("Rechercher (titre)"), { target: { value: "panne" } });
+    await waitFor(() => expect(screen.getByText(/^0 article/)).toBeInTheDocument());
   });
 
   it("« Nouvel article » crée le brouillon puis ouvre l’éditeur", async () => {

@@ -1,7 +1,7 @@
 import { cleanup, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Demande } from "@/lib/demandes/types";
-import { GestionDemandes, type ActionsDemandes } from "./GestionDemandes";
+import { GestionDemandes, type ActionsDemandes, type RechercheDemandes } from "./GestionDemandes";
 import { FournisseurToasts } from "./Toasts";
 
 function demande(id: string, champs: Partial<Demande> = {}): Demande {
@@ -44,10 +44,10 @@ function actionsSimulees(surcharges: Partial<ActionsDemandes> = {}): ActionsDema
   };
 }
 
-function rendre(actions = actionsSimulees(), liste = LISTE) {
+function rendre(actions = actionsSimulees(), liste = LISTE, recherche: RechercheDemandes | null = null) {
   render(
     <FournisseurToasts>
-      <GestionDemandes demandesInitiales={liste} actions={actions} />
+      <GestionDemandes demandesInitiales={liste} actions={actions} recherche={recherche} />
     </FournisseurToasts>,
   );
   return actions;
@@ -252,5 +252,37 @@ describe("GestionDemandes — fiche", () => {
     await waitFor(() => expect(screen.getByText("Droits refusés par la base : reconnectez-vous puis réessayez.")).toBeInTheDocument());
     expect(screen.getByRole("dialog", { name: "Juliette Martin" })).toBeInTheDocument();
     expect(affichees()).toContain("Juliette Martin");
+  });
+});
+
+describe("GestionDemandes — recherche par la base", () => {
+  const champ = () => screen.getByLabelText("Rechercher (nom, prénoms, email, lieu)");
+
+  it("affiche les demandes trouvées dans l’ordre du score, relit celles absentes de la page, et les compteurs suivent", async () => {
+    const ancienne = demande("Jérôme", { created_at: "2025-01-01T08:00:00Z", nom: "Michel", statut: "signee" });
+    const recherche: RechercheDemandes = {
+      chercher: vi.fn(async () => [ancienne.id, "Juliette"]),
+      charger: vi.fn(async () => [ancienne]),
+    };
+    rendre(actionsSimulees(), LISTE, recherche);
+    fireEvent.change(champ(), { target: { value: "jerme michel" } });
+    // Pendant l’attente, rien ne bouge.
+    expect(affichees()).toEqual(["Hélène Durand", "Juliette Martin", "Pierre Martin"]);
+    await waitFor(() => expect(affichees()).toEqual(["Jérôme Michel", "Juliette Martin"]));
+    expect(recherche.chercher).toHaveBeenCalledWith("jerme michel");
+    expect(recherche.charger).toHaveBeenCalledWith([ancienne.id]);
+    expect(filtre(/^Toutes 2$/)).toBeInTheDocument();
+    expect(filtre(/^Signées 1$/)).toBeInTheDocument();
+    // Le filtre de statut s’applique en plus.
+    fireEvent.click(filtre(/^Signées 1$/));
+    expect(affichees()).toEqual(["Jérôme Michel"]);
+  });
+
+  it("repli sur le filtrage local si la base ne répond pas", async () => {
+    const recherche: RechercheDemandes = { chercher: vi.fn(async () => Promise.reject(new Error("réseau"))), charger: vi.fn(async () => []) };
+    rendre(actionsSimulees(), LISTE, recherche);
+    fireEvent.change(champ(), { target: { value: "helene" } });
+    await waitFor(() => expect(affichees()).toEqual(["Hélène Durand"]));
+    expect(recherche.charger).not.toHaveBeenCalled();
   });
 });
