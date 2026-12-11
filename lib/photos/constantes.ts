@@ -12,7 +12,7 @@ export const LIMITES_PHOTOS = {
 } as const;
 
 /** Bucket Storage public des fichiers envoyés depuis le back office. */
-export const BUCKET_MEDIAS = "medias";
+export const BUCKET_MEDIAS = "spice-medias";
 
 /** Préfixe des galeries « page d’option » : `option:<slug français>`. */
 export const PREFIXE_OPTION = "option:";
@@ -108,7 +108,7 @@ export function libelleGalerie(valeur: string): string {
 }
 
 /**
- * Adresse publique d’un fichier du bucket `medias` (bucket public : lecture
+ * Adresse publique d’un fichier du bucket `spice-medias` (bucket public : lecture
  * sans jeton). Le domaine est ouvert à `next/image` (`images.remotePatterns`
  * dans next.config.ts) et à la CSP (`img-src`).
  */

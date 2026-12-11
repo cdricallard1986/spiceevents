@@ -10,10 +10,17 @@
  * ⚠️ Les deux variables sont lues telles quelles (`process.env.NEXT_PUBLIC_…`)
  * pour que Next les remplace par leur valeur dans le JavaScript du navigateur.
  */
-export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://tyghpfqyppiughrknuit.supabase.co";
+export const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://zqhgkchviwvwaqvwxgmy.supabase.co";
+
+/**
+ * Schéma Postgres du site. Depuis la 1.1.0 (décembre 2026), le site vit dans la base de Nuvio,
+ * dans son propre schéma `spice` : tous les clients Supabase du site s'y adressent, jamais à
+ * `public` (qui est Nuvio).
+ */
+export const SCHEMA_SUPABASE = "spice" as const;
 
 export const SUPABASE_CLE_PUBLIQUE =
-  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "sb_publishable_cilJqj51OvDW5i4E72LlFw_JLkkTU7N";
+  process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "sb_publishable_JKFJNVh9iTXKQ-_pfbT-Wg_6HDH4XCM";
 
 /**
  * Nom du cookie de session posé par `@supabase/ssr` : `sb-<ref>-auth-token`,

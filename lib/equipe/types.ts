@@ -31,7 +31,7 @@ export type MembreEquipe = {
   lien_url: string | null;
   lien_libelle_fr: string | null;
   lien_libelle_en: string | null;
-  /** `/images/<clé>.jpg` (fichier du site) ou `equipe/…` (envoyé dans le bucket `medias`). */
+  /** `/images/<clé>.jpg` (fichier du site) ou `equipe/…` (envoyé dans le bucket `spice-medias`). */
   photo_chemin: string | null;
   photo_largeur: number | null;
   photo_hauteur: number | null;

@@ -40,7 +40,7 @@ export type ListeNumerotee = { type: "orderedList"; attrs?: { start?: number; ty
 export type Citation = { type: "blockquote"; content: Bloc[] };
 export type Separateur = { type: "horizontalRule" };
 /**
- * Photo : fichier du site (`/journal/…`) ou du bucket `medias` (`journal/…`),
+ * Photo : fichier du site (`/journal/…`) ou du bucket `spice-medias` (`journal/…`),
  * dimensions réelles en pixels, texte alternatif obligatoire, légende
  * facultative (`title`, affichée sous la photo).
  */

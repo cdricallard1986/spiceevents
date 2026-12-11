@@ -15,7 +15,7 @@
 import { mkdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 
-const BUCKET = "medias";
+const BUCKET = "spice-medias";
 const PAR_PAGE = 1000;
 
 const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.replace(/\/$/, "");

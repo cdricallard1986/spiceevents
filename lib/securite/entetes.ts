@@ -36,7 +36,7 @@ export type OptionsPolitique = {
  * Politique de sécurité du contenu. Le navigateur parle directement à Supabase
  * (back office : session, envoi direct des photos par URL signée) : son origine
  * est dans `connect-src`. Elle est aussi dans `img-src` : aperçus du back office
- * et photos du bucket `medias` (les pages publiques passent d’ordinaire par
+ * et photos du bucket `spice-medias` (les pages publiques passent d’ordinaire par
  * `next/image`, servi par le site).
  * ⚠️ next.config.ts importe ce fichier : imports relatifs seulement (pas d’alias `@/`).
  */

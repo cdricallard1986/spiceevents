@@ -113,7 +113,7 @@ describe("creerUrlEnvoi", () => {
     expect(r).toMatchObject({ ok: true, jeton: "jeton-signe" });
     if (!r.ok) return;
     expect(r.chemin).toMatch(/^galeries\/\d{4}\/\d{2}\/\d{13}-[a-f0-9]{12}\.webp$/);
-    const [appel] = appelsVers("storage:medias");
+    const [appel] = appelsVers("storage:spice-medias");
     expect(appel.operations).toEqual([["createSignedUploadUrl", [r.chemin]]]);
     expect(revalidateTag).not.toHaveBeenCalled();
   });
@@ -133,10 +133,10 @@ describe("creerUrlEnvoi", () => {
 
 describe("enregistrerPhoto", () => {
   it("vérifie que le fichier est arrivé, enregistre la photo (métadonnées seules), puis régénère les galeries", async () => {
-    etat.repondre = (appel) => (appel.cible === "storage:medias" ? { data: true, error: null } : { data: PHOTO, error: null });
+    etat.repondre = (appel) => (appel.cible === "storage:spice-medias" ? { data: true, error: null } : { data: PHOTO, error: null });
     const r = await enregistrerPhoto(ENVOI);
     expect(r).toEqual({ ok: true, photo: PHOTO, liaison: null });
-    expect(appelsVers("storage:medias")[0].operations).toEqual([["exists", [CHEMIN]]]);
+    expect(appelsVers("storage:spice-medias")[0].operations).toEqual([["exists", [CHEMIN]]]);
     const [insertion] = appelsVers("photos");
     expect(operations(insertion)).toEqual(["insert", "select", "single"]);
     expect(insertion.operations[0][1][0]).toEqual({ origine: "stockage", chemin: CHEMIN, largeur: 2400, hauteur: 1600, alt_fr: "Mariés sur la piste", alt_en: null, credit: null });
@@ -145,7 +145,7 @@ describe("enregistrerPhoto", () => {
 
   it("avec une galerie : ajoute la photo en dernière position", async () => {
     etat.repondre = (appel) => {
-      if (appel.cible === "storage:medias") return { data: true, error: null };
+      if (appel.cible === "storage:spice-medias") return { data: true, error: null };
       if (appel.cible === "galeries_photos" && operations(appel).includes("limit")) return { data: [{ ordre: 230 }], error: null };
       if (appel.cible === "galeries_photos") return { data: [{ galerie: "galerie_mariages", photo_id: ID, ordre: 240 }], error: null };
       return { data: PHOTO, error: null };
@@ -158,14 +158,14 @@ describe("enregistrerPhoto", () => {
   });
 
   it("un fichier absent du bucket n’est pas enregistré", async () => {
-    etat.repondre = (appel) => (appel.cible === "storage:medias" ? { data: false, error: { message: "Object not found", status: 400 } } : { data: PHOTO, error: null });
+    etat.repondre = (appel) => (appel.cible === "storage:spice-medias" ? { data: false, error: { message: "Object not found", status: 400 } } : { data: PHOTO, error: null });
     expect(await enregistrerPhoto(ENVOI)).toMatchObject({ ok: false, message: expect.stringContaining("pas arrivé") });
     expect(appelsVers("photos")).toEqual([]);
   });
 
   it("si l’ajout à la galerie échoue, la photo reste enregistrée et un avertissement le dit", async () => {
     etat.repondre = (appel) => {
-      if (appel.cible === "storage:medias") return { data: true, error: null };
+      if (appel.cible === "storage:spice-medias") return { data: true, error: null };
       if (appel.cible === "galeries_photos") return { data: null, error: { message: "réseau" } };
       return { data: PHOTO, error: null };
     };
@@ -231,13 +231,13 @@ describe("modifierPhoto, galeries, ordre", () => {
 describe("supprimerPhoto", () => {
   it("efface le fichier du bucket, puis la ligne (ses liaisons partent avec)", async () => {
     etat.repondre = (appel) => {
-      if (appel.cible === "storage:medias") return { data: [{ name: CHEMIN }], error: null };
+      if (appel.cible === "storage:spice-medias") return { data: [{ name: CHEMIN }], error: null };
       if (operations(appel).includes("delete")) return { data: [{ id: ID }], error: null };
       return { data: { id: ID, origine: "stockage", chemin: CHEMIN }, error: null };
     };
     expect(await supprimerPhoto(ID)).toEqual({ ok: true, id: ID });
-    expect(etat.appels.map((a) => `${a.cible}:${operations(a)[0]}`)).toEqual(["photos:select", "storage:medias:remove", "photos:delete"]);
-    expect(appelsVers("storage:medias")[0].operations[0]).toEqual(["remove", [[CHEMIN]]]);
+    expect(etat.appels.map((a) => `${a.cible}:${operations(a)[0]}`)).toEqual(["photos:select", "storage:spice-medias:remove", "photos:delete"]);
+    expect(appelsVers("storage:spice-medias")[0].operations[0]).toEqual(["remove", [[CHEMIN]]]);
     expect(revalidateTag).toHaveBeenCalledWith("galeries");
   });
 
@@ -250,7 +250,7 @@ describe("supprimerPhoto", () => {
 
   it("si le fichier ne peut pas être effacé, la photo n’est pas supprimée", async () => {
     etat.repondre = (appel) =>
-      appel.cible === "storage:medias" ? { data: null, error: { message: "réseau" } } : { data: { id: ID, origine: "stockage", chemin: CHEMIN }, error: null };
+      appel.cible === "storage:spice-medias" ? { data: null, error: { message: "réseau" } } : { data: { id: ID, origine: "stockage", chemin: CHEMIN }, error: null };
     expect(await supprimerPhoto(ID)).toMatchObject({ ok: false });
     expect(etat.appels.some((a) => operations(a).includes("delete"))).toBe(false);
   });

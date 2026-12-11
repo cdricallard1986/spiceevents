@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { isAuthRetryableFetchError, type User } from "@supabase/supabase-js";
 import { aCookieSession } from "@/lib/admin/session";
-import { SUPABASE_CLE_PUBLIQUE, SUPABASE_URL, nomCookieSession } from "./config";
+import { SUPABASE_CLE_PUBLIQUE, SUPABASE_URL, nomCookieSession, SCHEMA_SUPABASE } from "./config";
 
 export type EtatSession = {
   /** Réponse « continuer », porteuse des cookies rafraîchis (ou effacés) par Supabase. */
@@ -31,6 +31,7 @@ export async function actualiserSession(requete: NextRequest): Promise<EtatSessi
   if (!avaitSession) return { reponse, utilisateur: null, avaitSession, indisponible: false };
 
   const supabase = createServerClient(SUPABASE_URL, SUPABASE_CLE_PUBLIQUE, {
+    db: { schema: SCHEMA_SUPABASE },
     cookies: {
       getAll: () => requete.cookies.getAll(),
       setAll(aEcrire, entetes) {

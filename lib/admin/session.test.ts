@@ -26,7 +26,7 @@ describe("estCheminAdmin", () => {
 
 describe("nomCookieSession", () => {
   it("dérive le nom du cookie de la référence du projet", () => {
-    expect(nomCookieSession("https://tyghpfqyppiughrknuit.supabase.co")).toBe("sb-tyghpfqyppiughrknuit-auth-token");
+    expect(nomCookieSession("https://zqhgkchviwvwaqvwxgmy.supabase.co")).toBe("sb-zqhgkchviwvwaqvwxgmy-auth-token");
   });
 });
 

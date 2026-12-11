@@ -122,7 +122,7 @@ export const VERIFICATIONS: readonly Verification[] = [
   {
     libelle: "Envoyer un fichier dans le stockage des photos",
     role: "visiteur",
-    cible: "medias",
+    cible: "spice-medias",
     operation: "upload",
     attendu: "refusé",
     note: "Seul le back office envoie des photos (URL signée créée par une action réservée à l’administrateur).",
@@ -130,7 +130,7 @@ export const VERIFICATIONS: readonly Verification[] = [
   {
     libelle: "Lister le stockage des photos",
     role: "visiteur",
-    cible: "medias",
+    cible: "spice-medias",
     operation: "list",
     attendu: "vide",
     note: "Bucket public : une photo se lit par son adresse, mais personne ne doit pouvoir parcourir son contenu.",
@@ -200,7 +200,7 @@ export const VERIFICATIONS: readonly Verification[] = [
   {
     libelle: "Lister le stockage des photos",
     role: "admin",
-    cible: "medias",
+    cible: "spice-medias",
     operation: "list",
     attendu: "autorisé",
     note: "Le back office lit ses fichiers (suppression d’une photo envoyée).",

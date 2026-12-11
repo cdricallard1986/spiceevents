@@ -16,7 +16,7 @@ export type LigneArticle = {
   categorie: Categorie | null;
   /** AAAA-MM-JJ, date affichée. */
   date_publication: string | null;
-  /** `/journal/…` (fichier du site) ou `journal/…` (chemin dans le bucket `medias`). */
+  /** `/journal/…` (fichier du site) ou `journal/…` (chemin dans le bucket `spice-medias`). */
   couverture: string | null;
   couverture_alt: string | null;
   /** Document de l’éditeur (lib/journal/document.ts) ; validé à la lecture. */

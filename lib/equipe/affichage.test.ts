@@ -32,7 +32,7 @@ describe("carte d’un membre sur la page Nos DJ", () => {
 
   it("photo envoyée : URL publique du bucket", () => {
     const c = carteEquipe({ ...ANGEL, photo_chemin: "equipe/2026/11/1-abcdef.jpg", photo_largeur: 800, photo_hauteur: 1000 }, "fr");
-    expect(c.photo?.src).toMatch(/^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/medias\/equipe\/2026\/11\/1-abcdef\.jpg$/);
+    expect(c.photo?.src).toMatch(/^https:\/\/[a-z0-9]+\.supabase\.co\/storage\/v1\/object\/public\/spice-medias\/equipe\/2026\/11\/1-abcdef\.jpg$/);
   });
 
   it("liste blanche : aucun champ interne (ordre, publication, autres langues) ne sort", () => {

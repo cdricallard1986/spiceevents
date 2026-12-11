@@ -1,5 +1,5 @@
 import "server-only";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import type { ClientSupabase } from "@/lib/supabase/type";
 import { clientAdmin } from "@/lib/supabase/admin";
 import { clientPublic } from "@/lib/supabase/public";
 import type { ClientAudit, DependancesAudit, ReponseApi } from "./audit-rls";
@@ -30,7 +30,7 @@ export function erreurStockage(e: ErreurStockage): ReponseApi["erreur"] {
 }
 
 /** Adaptateur d’un client Supabase (visiteur ou session admin) aux opérations de l’audit. */
-export function clientAudit(supabase: SupabaseClient): ClientAudit {
+export function clientAudit(supabase: ClientSupabase): ClientAudit {
   return {
     async select(table, filtre = {}) {
       // `limit(0)` + compte exact : le nombre de lignes visibles, sans en lire aucune.
@@ -83,7 +83,7 @@ export function clientAudit(supabase: SupabaseClient): ClientAudit {
  * service_role ; sans elle, l’audit signale la ligne ou le fichier à supprimer
  * à la main.
  */
-function nettoyage(service: SupabaseClient | null): Pick<DependancesAudit, "nettoyer" | "nettoyerFichier"> {
+function nettoyage(service: ClientSupabase | null): Pick<DependancesAudit, "nettoyer" | "nettoyerFichier"> {
   return {
     nettoyer: service
       ? async (table, id) => {
@@ -101,7 +101,7 @@ function nettoyage(service: SupabaseClient | null): Pick<DependancesAudit, "nett
 }
 
 /** Dépendances réelles de l’audit ; `sessionAdmin` = client de `exigerAdmin()`. */
-export function dependancesAudit(sessionAdmin: SupabaseClient): DependancesAudit {
+export function dependancesAudit(sessionAdmin: ClientSupabase): DependancesAudit {
   return {
     clients: { visiteur: clientAudit(clientPublic()), admin: clientAudit(sessionAdmin) },
     ...nettoyage(clientAdmin()),
@@ -127,6 +127,6 @@ export const CLIENT_SANS_SESSION: ClientAudit = {
  * publishable sans session, et nettoyage par `service` (client service_role)
  * s’il est fourni. À lancer avec les seules vérifications `visiteur`.
  */
-export function dependancesAuditVisiteur(service: SupabaseClient | null): DependancesAudit {
+export function dependancesAuditVisiteur(service: ClientSupabase | null): DependancesAudit {
   return { clients: { visiteur: clientAudit(clientPublic()), admin: CLIENT_SANS_SESSION }, ...nettoyage(service) };
 }

@@ -1,4 +1,4 @@
-/** Une photo est un fichier du site (`/images/…`, livré avec le code) ou un fichier envoyé dans le bucket `medias`. */
+/** Une photo est un fichier du site (`/images/…`, livré avec le code) ou un fichier envoyé dans le bucket `spice-medias`. */
 export type OriginePhoto = "site" | "stockage";
 
 /** Une photo telle que la table `public.photos` la stocke (sans les horodatages). */

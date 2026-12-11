@@ -176,6 +176,6 @@ describe("publication, suppression, ordre, envoi", () => {
   it("URL signée : chemin sûr sous equipe/<aaaa>/<mm>/, extension du type MIME (jamais du nom du fichier)", async () => {
     const r = await creerUrlEnvoiMembre({ nomFichier: "../../x.php.jpg", type: "image/webp", taille: 1000 });
     expect(r).toMatchObject({ ok: true, jeton: "jeton", chemin: expect.stringMatching(/^equipe\/\d{4}\/\d{2}\/\d+-[a-f0-9]{12}\.webp$/) });
-    expect(etat.envois).toEqual([expect.stringMatching(/^medias:equipe\//)]);
+    expect(etat.envois).toEqual([expect.stringMatching(/^spice-medias:equipe\//)]);
   });
 });

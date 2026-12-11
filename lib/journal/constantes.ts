@@ -45,7 +45,7 @@ export const MOTIF_SLUG = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 /**
  * Une image d’article (couverture ou photo du texte) est :
  * - un fichier du site, livré avec le code : `/journal/<slug>/<fichier>` ;
- * - ou un fichier du bucket `medias` envoyé depuis le back office : `journal/…`.
+ * - ou un fichier du bucket `spice-medias` envoyé depuis le back office : `journal/…`.
  * Mêmes motifs que la contrainte `couverture` de la table.
  */
 export const MOTIF_IMAGE_SITE = /^\/journal\/[a-z0-9/_.-]+\.(jpg|jpeg|png|webp)$/;
@@ -57,7 +57,7 @@ export function estCheminImage(chemin: string): boolean {
   return MOTIF_IMAGE_SITE.test(chemin) || MOTIF_IMAGE_BUCKET.test(chemin);
 }
 
-/** Adresse à afficher : le fichier du site tel quel, ou l’adresse publique du bucket `medias`. */
+/** Adresse à afficher : le fichier du site tel quel, ou l’adresse publique du bucket `spice-medias`. */
 export function srcImage(chemin: string): string {
   return chemin.startsWith("/") ? chemin : urlPublique(chemin);
 }

@@ -40,18 +40,18 @@ describe("clientAudit — stockage", () => {
   it("envoie sans jamais écraser, et renvoie le chemin d’un envoi accepté (pour l’effacer)", async () => {
     const { client, appels } = faux({ upload: { data: { path: "galeries/x.png" }, error: null } });
     const octets = new Uint8Array([1, 2, 3]);
-    expect(await client.upload("medias", "galeries/x.png", octets, "image/png")).toEqual({ erreur: null, id: "galeries/x.png" });
+    expect(await client.upload("spice-medias", "galeries/x.png", octets, "image/png")).toEqual({ erreur: null, id: "galeries/x.png" });
     expect(appels[0]).toEqual(["upload", "galeries/x.png", octets, { contentType: "image/png", upsert: false }]);
   });
 
   it("ne remonte que le nombre d’éléments listés, jamais leurs noms", async () => {
     const { client } = faux({ list: { data: [{ name: "galeries" }, { name: "secret.jpg" }], error: null } });
-    expect(await client.list("medias")).toEqual({ erreur: null, lignes: 2 });
+    expect(await client.list("spice-medias")).toEqual({ erreur: null, lignes: 2 });
   });
 
   it("traduit un refus de Storage", async () => {
     const { client } = faux({ upload: { data: null, error: { message: "new row violates row-level security policy", status: 400, statusCode: "403" } } });
-    expect((await client.upload("medias", "a.png", new Uint8Array(), "image/png")).erreur?.code).toBe("STORAGE-403");
+    expect((await client.upload("spice-medias", "a.png", new Uint8Array(), "image/png")).erreur?.code).toBe("STORAGE-403");
   });
 });
 
@@ -71,7 +71,7 @@ describe("dependancesAuditVisiteur (CI)", () => {
     } as unknown as SupabaseClient;
     const d = dependancesAuditVisiteur(service);
     await d.nettoyer!("avis", "id-1");
-    await d.nettoyerFichier!("medias", "galeries/x.png");
+    await d.nettoyerFichier!("spice-medias", "galeries/x.png");
     expect(service.from).toHaveBeenCalledWith("avis");
     expect(eq).toHaveBeenCalledWith("id", "id-1");
     expect(remove).toHaveBeenCalledWith(["galeries/x.png"]);

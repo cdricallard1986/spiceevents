@@ -1,7 +1,7 @@
 "use client";
 
 import { createBrowserClient } from "@supabase/ssr";
-import { SUPABASE_CLE_PUBLIQUE, SUPABASE_URL } from "./config";
+import { SCHEMA_SUPABASE, SUPABASE_CLE_PUBLIQUE, SUPABASE_URL } from "./config";
 
 /**
  * Client Supabase du navigateur (clé publique, session lue dans les cookies).
@@ -11,5 +11,5 @@ import { SUPABASE_CLE_PUBLIQUE, SUPABASE_URL } from "./config";
  * CSP (`connect-src`, voir lib/securite/entetes.ts).
  */
 export function clientNavigateur() {
-  return createBrowserClient(SUPABASE_URL, SUPABASE_CLE_PUBLIQUE);
+  return createBrowserClient(SUPABASE_URL, SUPABASE_CLE_PUBLIQUE, { db: { schema: SCHEMA_SUPABASE } });
 }

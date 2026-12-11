@@ -252,7 +252,7 @@ export function normaliserAdresseLien(saisie: string): AdresseLien {
 // --- Photos de l’éditeur et couverture ---------------------------------------------------
 
 /**
- * Chemin d’un envoi du back office dans le bucket `medias` :
+ * Chemin d’un envoi du back office dans le bucket `spice-medias` :
  * `journal/<aaaa>/<mm>/<horodatage>-<aléa>.<ext>` (motif de la couverture et
  * des photos du texte, migration 0008). Extension tirée du type MIME validé,
  * jamais du nom du fichier.

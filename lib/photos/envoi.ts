@@ -10,7 +10,7 @@
  *    métadonnées (dimensions, textes alternatifs).
  */
 
-/** Types acceptés (ceux du bucket `medias`, migration 0006) et l’extension de chacun. */
+/** Types acceptés (ceux du bucket `spice-medias`, migration 0006) et l’extension de chacun. */
 export const TYPES_IMAGE = {
   "image/jpeg": "jpg",
   "image/png": "png",

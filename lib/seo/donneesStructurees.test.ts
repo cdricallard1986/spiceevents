@@ -29,7 +29,7 @@ describe("données structurées", () => {
       url: "https://www.spiceevents.fr/journal/t",
       image: "https://www.spiceevents.fr/journal/t/couverture.jpg",
     });
-    const stockage = "https://tyghpfqyppiughrknuit.supabase.co/storage/v1/object/public/medias/journal/t/c.jpg";
+    const stockage = "https://zqhgkchviwvwaqvwxgmy.supabase.co/storage/v1/object/public/spice-medias/journal/t/c.jpg";
     expect(article({ ...base, image: stockage }).image).toBe(stockage);
     expect(article(base)).not.toHaveProperty("image");
   });

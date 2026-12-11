@@ -29,7 +29,7 @@ export const CADRAGE_CENTRE = "50% 50%";
 /** « 50% 30% » : deux pourcentages de 0 à 100 (le motif de la base). */
 export const MOTIF_CADRAGE = /^(\d{1,2}|100)% (\d{1,2}|100)%$/;
 
-/** Fichier du site (`/images/…`) ou fichier envoyé dans le dossier `equipe/` du bucket `medias`. */
+/** Fichier du site (`/images/…`) ou fichier envoyé dans le dossier `equipe/` du bucket `spice-medias`. */
 export const MOTIF_PHOTO_SITE = /^\/images\/[a-z0-9-]+\.(jpg|jpeg|png|webp)$/;
 export const MOTIF_PHOTO_STOCKAGE = /^equipe\/[a-z0-9/_-]+\.(jpg|jpeg|png|webp|avif)$/;
 

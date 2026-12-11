@@ -110,7 +110,7 @@ describe("photosDeGalerie — base", () => {
     };
     expect(await photosDeGalerie("galerie_mariages", "en", BASE)).toEqual([
       { src: "/images/hero-premiere-danse.jpg", width: 1200, height: 800, alt: "Photo a" },
-      { src: "https://tyghpfqyppiughrknuit.supabase.co/storage/v1/object/public/medias/galeries/2026/10/b.jpg", width: 1200, height: 800, alt: "Photo b (en)" },
+      { src: "https://zqhgkchviwvwaqvwxgmy.supabase.co/storage/v1/object/public/spice-medias/galeries/2026/10/b.jpg", width: 1200, height: 800, alt: "Photo b (en)" },
     ]);
   });
 

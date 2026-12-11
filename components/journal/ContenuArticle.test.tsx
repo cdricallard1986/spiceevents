@@ -84,7 +84,7 @@ describe("ContenuArticle", () => {
     const site = html(doc({ type: "image", attrs: { src: "/journal/a/1.jpg", width: 1200, height: 799, alt: "DJ aux platines", title: null } }));
     expect(site).toMatch(/^<figure class="my-10 md:my-12"><img alt="DJ aux platines" loading="lazy" width="1200" height="799" .*class="max-h-\[85svh\] object-contain".*src="\/_next\/image\?url=%2Fjournal%2Fa%2F1\.jpg&amp;w=3840&amp;q=70"\/><\/figure>$/);
     const stockage = html(doc({ type: "image", attrs: { src: "journal/2026/10/b.webp", width: 800, height: 600, alt: "Salle", title: "Le dîner" } }));
-    expect(stockage).toContain(encodeURIComponent("https://tyghpfqyppiughrknuit.supabase.co/storage/v1/object/public/medias/journal/2026/10/b.webp"));
+    expect(stockage).toContain(encodeURIComponent("https://zqhgkchviwvwaqvwxgmy.supabase.co/storage/v1/object/public/spice-medias/journal/2026/10/b.webp"));
     expect(stockage).toContain('<figcaption class="mt-3 text-center text-sm text-sable">Le dîner</figcaption></figure>');
   });
 

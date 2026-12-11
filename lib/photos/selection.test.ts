@@ -51,12 +51,12 @@ describe("galeries", () => {
   });
 
   it("donne l’adresse publique du bucket medias, ouverte à next/image dans next.config.ts", async () => {
-    expect(urlPublique("galeries/2026/10/a.jpg", "https://abc.supabase.co/")).toBe("https://abc.supabase.co/storage/v1/object/public/medias/galeries/2026/10/a.jpg");
+    expect(urlPublique("galeries/2026/10/a.jpg", "https://abc.supabase.co/")).toBe("https://abc.supabase.co/storage/v1/object/public/spice-medias/galeries/2026/10/a.jpg");
     const { readFileSync } = await import("node:fs");
     const config = readFileSync(`${process.cwd()}/next.config.ts`, "utf8");
     const url = new URL(urlPublique("galeries/x.jpg"));
     expect(config).toContain(`hostname: "${url.hostname}"`);
-    expect(config).toContain(`pathname: "/storage/v1/object/public/medias/**"`);
+    expect(config).toContain(`pathname: "/storage/v1/object/public/spice-medias/**"`);
   });
 });
 

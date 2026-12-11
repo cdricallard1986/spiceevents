@@ -79,8 +79,8 @@ function baseSaine() {
       // Journal : les 37 articles publiés, aucun brouillon.
       "select:articles?statut=publie": { erreur: null, lignes: 37 },
       "select:articles?statut=brouillon": VIDE,
-      "upload:medias": REFUS_STOCKAGE,
-      "list:medias": VIDE,
+      "upload:spice-medias": REFUS_STOCKAGE,
+      "list:spice-medias": VIDE,
     }),
     admin: client({
       "rpc:est_admin": { erreur: null, valeur: true },
@@ -91,7 +91,7 @@ function baseSaine() {
       "select:articles": { erreur: null, lignes: 38 },
       "select:photos": { erreur: null, lignes: 57 },
       "select:galeries_photos": { erreur: null, lignes: 60 },
-      "list:medias": { erreur: null, lignes: 1 },
+      "list:spice-medias": { erreur: null, lignes: 1 },
       // Droit `update` sur statut et note_interne seulement (la ligne visée n’existe pas : 0 ligne modifiée).
       "update:demandes_contact(note_interne,statut)": { erreur: null },
     }),
@@ -283,15 +283,15 @@ describe("lancerAudit — photos et stockage", () => {
   it("base saine : photos lisibles par tous, envoi au stockage refusé, bucket non listable", async () => {
     const audit = await lancerAudit({ clients: baseSaine(), nettoyer: null, nettoyerFichier: null });
     expect(trouver(audit, "visiteur", "photos", "select")).toMatchObject({ ok: true, constat: "Autorisé : 57 lignes visibles" });
-    expect(trouver(audit, "visiteur", "medias", "upload")).toMatchObject({ ok: true, constat: "Bloqué : refusé par le stockage (STORAGE-403)" });
-    expect(trouver(audit, "visiteur", "medias", "list")).toMatchObject({ ok: true, constat: "Bloqué : aucun fichier visible (RLS)" });
-    expect(trouver(audit, "admin", "medias", "list")).toMatchObject({ ok: true, constat: "Autorisé : 1 élément visible" });
+    expect(trouver(audit, "visiteur", "spice-medias", "upload")).toMatchObject({ ok: true, constat: "Bloqué : refusé par le stockage (STORAGE-403)" });
+    expect(trouver(audit, "visiteur", "spice-medias", "list")).toMatchObject({ ok: true, constat: "Bloqué : aucun fichier visible (RLS)" });
+    expect(trouver(audit, "admin", "spice-medias", "list")).toMatchObject({ ok: true, constat: "Autorisé : 1 élément visible" });
   });
 
   it("l’envoi visé est une vraie image PNG, au nom manifestement fictif, dans le bucket medias", async () => {
     const clients = baseSaine();
     await lancerAudit({ clients, nettoyer: null });
-    expect(clients.visiteur.envois).toEqual([{ bucket: "medias", chemin: FICHIER_FICTIF.chemin, type: "image/png", taille: 68 }]);
+    expect(clients.visiteur.envois).toEqual([{ bucket: "spice-medias", chemin: FICHIER_FICTIF.chemin, type: "image/png", taille: 68 }]);
     expect(FICHIER_FICTIF.chemin).toMatch(/^galeries\/audit-rls\/.*fictif.*a-supprimer\.png$/);
     expect(clients.admin.envois).toEqual([]);
   });
@@ -301,27 +301,27 @@ describe("lancerAudit — photos et stockage", () => {
     clients.visiteur = { ...clients.visiteur, upload: async (_b, chemin) => ({ erreur: null, id: chemin }) };
     const nettoyerFichier = vi.fn(async () => undefined);
     const audit = await lancerAudit({ clients, nettoyer: null, nettoyerFichier });
-    const r = trouver(audit, "visiteur", "medias", "upload");
+    const r = trouver(audit, "visiteur", "spice-medias", "upload");
     expect(r).toMatchObject({ ok: false, faille: true });
     expect(r.constat).toBe("FAILLE — accès permis : fichier envoyé — fichier supprimé aussitôt.");
-    expect(nettoyerFichier).toHaveBeenCalledWith("medias", FICHIER_FICTIF.chemin);
+    expect(nettoyerFichier).toHaveBeenCalledWith("spice-medias", FICHIER_FICTIF.chemin);
   });
 
   it("sans clé service_role ou si l’effacement échoue : demande de supprimer le fichier à la main", async () => {
     const clients = baseSaine();
     clients.visiteur = { ...clients.visiteur, upload: async (_b, chemin) => ({ erreur: null, id: chemin }) };
     const sansCle = await lancerAudit({ clients, nettoyer: null });
-    expect(trouver(sansCle, "visiteur", "medias", "upload").constat).toContain(`supprimez à la main le fichier medias/${FICHIER_FICTIF.chemin}`);
+    expect(trouver(sansCle, "visiteur", "spice-medias", "upload").constat).toContain(`supprimez à la main le fichier spice-medias/${FICHIER_FICTIF.chemin}`);
     const echec = await lancerAudit({ clients, nettoyer: null, nettoyerFichier: async () => Promise.reject(new Error("réseau")) });
-    expect(trouver(echec, "visiteur", "medias", "upload").constat).toContain("suppression impossible (réseau)");
+    expect(trouver(echec, "visiteur", "spice-medias", "upload").constat).toContain("suppression impossible (réseau)");
   });
 
   it("des fichiers listables par le visiteur sont une faille ; un fichier déjà présent (409) n’est jamais vert", async () => {
     const clients = baseSaine();
     clients.visiteur = { ...clients.visiteur, list: async () => ({ erreur: null, lignes: 3 }), upload: async () => ({ erreur: { code: "409", message: "The resource already exists" } }) };
     const audit = await lancerAudit({ clients, nettoyer: null });
-    expect(trouver(audit, "visiteur", "medias", "list")).toMatchObject({ ok: false, faille: true, constat: "FAILLE — 3 éléments visibles" });
-    expect(trouver(audit, "visiteur", "medias", "upload")).toMatchObject({ ok: false, faille: false, constat: "Réponse inattendue — 409 : The resource already exists" });
+    expect(trouver(audit, "visiteur", "spice-medias", "list")).toMatchObject({ ok: false, faille: true, constat: "FAILLE — 3 éléments visibles" });
+    expect(trouver(audit, "visiteur", "spice-medias", "upload")).toMatchObject({ ok: false, faille: false, constat: "Réponse inattendue — 409 : The resource already exists" });
   });
 
   it("le visiteur ne lit plus les photos : échec (les galeries seraient vides), pas une faille ; une écriture permise est une faille", async () => {
@@ -333,7 +333,7 @@ describe("lancerAudit — photos et stockage", () => {
   });
 
   it("le visiteur est refusé partout en écriture sur les photos et les galeries", () => {
-    const ecritures = VERIFICATIONS.filter((x) => x.role === "visiteur" && ["photos", "galeries_photos", "medias"].includes(x.cible));
+    const ecritures = VERIFICATIONS.filter((x) => x.role === "visiteur" && ["photos", "galeries_photos", "spice-medias"].includes(x.cible));
     expect(ecritures.map((x) => `${x.operation}:${x.cible}:${x.attendu}`)).toEqual([
       "select:photos:autorisé",
       "select:galeries_photos:autorisé",
@@ -343,8 +343,8 @@ describe("lancerAudit — photos et stockage", () => {
       "insert:galeries_photos:refusé",
       "update:galeries_photos:refusé",
       "delete:galeries_photos:refusé",
-      "upload:medias:refusé",
-      "list:medias:vide",
+      "upload:spice-medias:refusé",
+      "list:spice-medias:vide",
     ]);
   });
 });
@@ -429,7 +429,7 @@ describe("liste des vérifications", () => {
       "select:articles:autorisé",
       "select:photos:autorisé",
       "select:galeries_photos:autorisé",
-      "list:medias:autorisé",
+      "list:spice-medias:autorisé",
       "select:demandes_contact:autorisé",
       "update:demandes_contact:autorisé",
       "update:demandes_contact:refusé",

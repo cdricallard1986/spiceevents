@@ -320,7 +320,7 @@ describe("photos d’un article", () => {
     expect(r).toMatchObject({ ok: true, jeton: "jeton" });
     if (!r.ok) return;
     expect(r.chemin).toMatch(/^journal\/\d{4}\/\d{2}\/\d{13}-[a-f0-9]{12}\.webp$/);
-    expect(appelsVers("storage:medias")[0].operations).toEqual([["createSignedUploadUrl", [r.chemin]]]);
+    expect(appelsVers("storage:spice-medias")[0].operations).toEqual([["createSignedUploadUrl", [r.chemin]]]);
   });
 
   it("copierPhotoPhototheque : une photo envoyée est copiée dans le dossier du journal ; une photo du site est refusée ici", async () => {
@@ -328,13 +328,13 @@ describe("photos d’un article", () => {
       appel.cible === "photos" ? { data: { id: PHOTO_ID, origine: "stockage", chemin: "galeries/2026/09/1750000000000-abcdef123456.png", alt_fr: "Piste" }, error: null } : { data: {}, error: null };
     const r = await copierPhotoPhototheque(PHOTO_ID);
     expect(r).toMatchObject({ ok: true, alt: "Piste", chemin: expect.stringMatching(/^journal\/\d{4}\/\d{2}\/\d{13}-[a-f0-9]{12}\.png$/) });
-    const [copie] = appelsVers("storage:medias");
+    const [copie] = appelsVers("storage:spice-medias");
     expect(copie.operations[0][0]).toBe("copy");
     expect(copie.operations[0][1][0]).toBe("galeries/2026/09/1750000000000-abcdef123456.png");
 
     etat.appels = [];
     etat.repondre = () => ({ data: { id: PHOTO_ID, origine: "site", chemin: "/images/a.jpg", alt_fr: "x" }, error: null });
     expect(await copierPhotoPhototheque(PHOTO_ID)).toMatchObject({ ok: false });
-    expect(appelsVers("storage:medias")).toEqual([]);
+    expect(appelsVers("storage:spice-medias")).toEqual([]);
   });
 });

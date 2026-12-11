@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { lancerAudit, VERIFICATIONS, type ResultatVerification } from "@/lib/admin/audit-rls";
 import { dependancesAuditVisiteur } from "@/lib/admin/audit-rls-serveur";
 import { lancerTestsSql } from "@/lib/admin/tests-sql";
-import { SUPABASE_URL } from "@/lib/supabase/config";
+import { SCHEMA_SUPABASE, SUPABASE_URL } from "@/lib/supabase/config";
 
 /**
  * Audits contre la VRAIE base, à chaque commit (job « Audits base » de
@@ -32,7 +32,7 @@ import { SUPABASE_URL } from "@/lib/supabase/config";
  */
 
 const cleService = process.env.supabase_service_role_key || null;
-const service = cleService ? createClient(SUPABASE_URL, cleService, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } }) : null;
+const service = cleService ? createClient(SUPABASE_URL, cleService, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }, db: { schema: SCHEMA_SUPABASE } }) : null;
 
 const verificationsVisiteur = VERIFICATIONS.filter((v) => v.role === "visiteur");
 const audit = await lancerAudit(dependancesAuditVisiteur(service), verificationsVisiteur);

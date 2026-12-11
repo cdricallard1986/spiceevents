@@ -7,7 +7,7 @@ import { CLASSES_PASTILLE } from "./champs";
 export { CLASSES_PASTILLE };
 
 /**
- * Vignette d’une photo du back office (fichier du site ou du bucket `medias`),
+ * Vignette d’une photo du back office (fichier du site ou du bucket `spice-medias`),
  * recadrée dans son cadre : le parent fixe la taille (`relative` + dimensions).
  * Texte alternatif vide : la vignette accompagne toujours son texte, qu’un
  * lecteur d’écran lirait deux fois.

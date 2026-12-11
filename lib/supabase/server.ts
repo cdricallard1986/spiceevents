@@ -1,7 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { createServerClient } from "@supabase/ssr";
-import { SUPABASE_CLE_PUBLIQUE, SUPABASE_URL } from "./config";
+import { SCHEMA_SUPABASE, SUPABASE_CLE_PUBLIQUE, SUPABASE_URL } from "./config";
 
 /**
  * Client Supabase lié à la session du visiteur (cookies), pour les Server
@@ -11,6 +11,7 @@ import { SUPABASE_CLE_PUBLIQUE, SUPABASE_URL } from "./config";
 export async function clientServeur() {
   const magasin = await cookies();
   return createServerClient(SUPABASE_URL, SUPABASE_CLE_PUBLIQUE, {
+    db: { schema: SCHEMA_SUPABASE },
     cookies: {
       getAll: () => magasin.getAll(),
       setAll(aEcrire) {
