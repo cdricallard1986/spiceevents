@@ -49,7 +49,7 @@ vi.mock("@/lib/admin/garde", () => ({
 const revalidatePath = vi.hoisted(() => vi.fn());
 vi.mock("next/cache", () => ({ revalidatePath, revalidateTag: vi.fn(), unstable_cache: (fn: unknown) => fn }));
 
-const { enregistrerSuiviDemande } = await import("./actions");
+const { enregistrerSuiviDemande, supprimerDemande } = await import("./actions");
 const { exigerAdmin } = await import("@/lib/admin/garde");
 
 const ID = "3f1c9b4e-2d7a-4c1e-9b8f-6a5d4c3b2a10";
@@ -106,6 +106,40 @@ describe("enregistrerSuiviDemande", () => {
     expect(await enregistrerSuiviDemande({ id: ID, statut: "signee" })).toMatchObject({ ok: false, message: expect.stringContaining("Droits refusés") });
     etat.repondre = () => ({ data: null, error: { message: "fetch failed" } });
     expect(await enregistrerSuiviDemande({ id: ID, statut: "signee" })).toMatchObject({ ok: false, message: expect.stringContaining("la base ne répond pas") });
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+});
+
+describe("supprimerDemande", () => {
+  it("refuse un appel sans session admin, avant toute requête", async () => {
+    etat.admin = false;
+    await expect(supprimerDemande(ID)).rejects.toThrow("NEXT_REDIRECT");
+    expect(etat.appels).toEqual([]);
+  });
+
+  it("un identifiant invalide ne supprime rien", async () => {
+    for (const entree of ["x", null, { id: ID }, `${ID}' or 1=1`]) expect(await supprimerDemande(entree)).toMatchObject({ ok: false });
+    expect(etat.appels).toEqual([]);
+    expect(revalidatePath).not.toHaveBeenCalled();
+  });
+
+  it("supprime la seule demande visée avec le client de session, puis régénère la page", async () => {
+    etat.repondre = () => ({ data: [{ id: ID }], error: null });
+    expect(await supprimerDemande(ID)).toEqual({ ok: true, id: ID });
+    const [suppr] = etat.appels;
+    expect(suppr.table).toBe("demandes_contact");
+    expect(operations(suppr)).toEqual(["delete", "eq", "select"]);
+    expect(suppr.operations[1][1]).toEqual(["id", ID]);
+    expect(revalidatePath).toHaveBeenCalledWith("/admin/demandes");
+  });
+
+  it("introuvable (déjà supprimée), droits refusés, base indisponible : un message clair, sans revalidation", async () => {
+    etat.repondre = () => ({ data: [], error: null });
+    expect(await supprimerDemande(ID)).toEqual({ ok: false, message: "Demande introuvable : rechargez la page." });
+    etat.repondre = () => ({ data: null, error: { code: "42501", message: "permission denied" } });
+    expect(await supprimerDemande(ID)).toMatchObject({ ok: false, message: expect.stringContaining("Droits refusés") });
+    etat.repondre = () => ({ data: null, error: { message: "fetch failed" } });
+    expect(await supprimerDemande(ID)).toMatchObject({ ok: false, message: expect.stringContaining("la base ne répond pas") });
     expect(revalidatePath).not.toHaveBeenCalled();
   });
 });

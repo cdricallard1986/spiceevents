@@ -39,6 +39,7 @@ function actionsSimulees(surcharges: Partial<ActionsDemandes> = {}): ActionsDema
       ok: true as const,
       suivi: { id, statut, note_interne: note_interne.trim() || null, updated_at: "2026-10-18T10:00:00Z" },
     })),
+    supprimer: vi.fn(async (id: string) => ({ ok: true as const, id })),
     ...surcharges,
   };
 }
@@ -223,5 +224,33 @@ describe("GestionDemandes — fiche", () => {
     await waitFor(() => expect(screen.getByRole("alertdialog", { name: "Modification non enregistrée" })).toBeInTheDocument());
     // La liste n’a pas changé.
     expect(filtre(/^Perdues 0$/)).toBeInTheDocument();
+  });
+
+  it("supprime une demande après confirmation : elle quitte la liste et les compteurs", async () => {
+    const actions = rendre();
+    fireEvent.click(screen.getByRole("button", { name: "Ouvrir la demande de Juliette Martin" }));
+    fireEvent.click(within(screen.getByRole("dialog", { name: "Juliette Martin" })).getByRole("button", { name: "Supprimer" }));
+    const confirmation = screen.getByRole("alertdialog", { name: "Supprimer définitivement ?" });
+    expect(actions.supprimer).not.toHaveBeenCalled();
+    fireEvent.click(within(confirmation).getByRole("button", { name: "Supprimer définitivement" }));
+    await waitFor(() => expect(actions.supprimer).toHaveBeenCalledWith("Juliette"));
+    await waitFor(() => expect(screen.queryByRole("dialog", { name: "Juliette Martin" })).not.toBeInTheDocument());
+    expect(affichees()).not.toContain("Juliette Martin");
+    expect(filtre(/^Toutes 2$/)).toBeInTheDocument();
+    expect(screen.getByText("Demande de Juliette Martin supprimée définitivement.")).toBeInTheDocument();
+  });
+
+  it("annuler la confirmation ne supprime rien ; un refus de la base laisse la demande en place", async () => {
+    const supprimer = vi.fn(async () => ({ ok: false as const, message: "Droits refusés par la base : reconnectez-vous puis réessayez." }));
+    rendre(actionsSimulees({ supprimer }));
+    fireEvent.click(screen.getByRole("button", { name: "Ouvrir la demande de Juliette Martin" }));
+    fireEvent.click(screen.getByRole("button", { name: "Supprimer" }));
+    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Annuler" }));
+    expect(supprimer).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Supprimer" }));
+    fireEvent.click(within(screen.getByRole("alertdialog")).getByRole("button", { name: "Supprimer définitivement" }));
+    await waitFor(() => expect(screen.getByText("Droits refusés par la base : reconnectez-vous puis réessayez.")).toBeInTheDocument());
+    expect(screen.getByRole("dialog", { name: "Juliette Martin" })).toBeInTheDocument();
+    expect(affichees()).toContain("Juliette Martin");
   });
 });

@@ -17,12 +17,13 @@ import {
   sansEmail,
   type FiltresDemandes,
   type ResultatSuivi,
+  type ResultatSuppressionDemande,
 } from "@/lib/demandes/admin";
 import { COULEURS_STATUT, LIBELLES_FILTRE, LIBELLES_STATUT, type StatutDemande } from "@/lib/demandes/constantes";
 import type { FormulaireSuivi } from "@/lib/demandes/schema";
 import type { Demande, SuiviDemande } from "@/lib/demandes/types";
 import { CLASSES_CHAMP, CLASSES_LIBELLE, CLASSES_ONGLET, CLASSES_ONGLET_ACTIF, CLASSES_ONGLET_INACTIF, CLASSES_PASTILLE } from "./champs";
-import { ConfirmDialog } from "./ConfirmDialog";
+import { CLASSES_DANGER, ConfirmDialog } from "./ConfirmDialog";
 import { FicheDemande } from "./FicheDemande";
 import { Modale } from "./Modale";
 import { PillStatut } from "./PillStatut";
@@ -31,6 +32,7 @@ import { useToasts } from "./Toasts";
 /** Server Action (injectée pour pouvoir tester le composant). */
 export type ActionsDemandes = {
   enregistrer: (entree: { id: string } & FormulaireSuivi) => Promise<ResultatSuivi>;
+  supprimer: (id: string) => Promise<ResultatSuppressionDemande>;
 };
 
 const ERREUR_RESEAU = "Le serveur ne répond pas (connexion perdue ou session expirée). Rechargez la page puis réessayez.";
@@ -184,6 +186,10 @@ export function GestionDemandes({ demandesInitiales, actions }: { demandesInitia
           actions={actions}
           onMaj={(suivi) => setListe((l) => appliquerSuivi(l, suivi))}
           onFermer={() => setOuverte(null)}
+          onSupprime={(id) => {
+            setOuverte(null);
+            setListe((l) => l.filter((d) => d.id !== id));
+          }}
         />
       )}
     </div>
@@ -269,14 +275,19 @@ function ModaleDemande({
   actions,
   onMaj,
   onFermer,
+  onSupprime,
 }: {
   demande: Demande;
   actions: ActionsDemandes;
   onMaj: (suivi: SuiviDemande) => void;
   onFermer: () => void;
+  onSupprime: (id: string) => void;
 }) {
   const { signaler, effacer } = useErreur();
+  const { afficher } = useToasts();
   const [confirmerFermeture, setConfirmerFermeture] = useState(false);
+  const [confirmerSuppression, setConfirmerSuppression] = useState(false);
+  const [suppressionEnCours, setSuppressionEnCours] = useState(false);
   // Valeur d’ouverture figée : la liste se met à jour après chaque enregistrement, la fiche ouverte non.
   const [initiale] = useState<FormulaireSuivi>(() => ({ statut: demande.statut, note_interne: demande.note_interne ?? "" }));
 
@@ -309,6 +320,25 @@ function ModaleDemande({
     else setConfirmerFermeture(true);
   }
 
+  async function supprimer() {
+    setSuppressionEnCours(true);
+    try {
+      const r = await actions.supprimer(demande.id);
+      if (!r.ok) {
+        afficher(r.message, "erreur");
+        return;
+      }
+      fiche.oublierBrouillon();
+      afficher(`Demande de ${nomComplet(demande)} supprimée définitivement.`);
+      onSupprime(demande.id);
+    } catch {
+      afficher(ERREUR_RESEAU, "erreur");
+    } finally {
+      setSuppressionEnCours(false);
+      setConfirmerSuppression(false);
+    }
+  }
+
   return (
     <>
       <Modale
@@ -322,6 +352,11 @@ function ModaleDemande({
             <PastilleStatutDemande statut={fiche.valeur.statut} />
           </>
         }
+        pied={
+          <button type="button" onClick={() => setConfirmerSuppression(true)} className={`${CLASSES_DANGER} sm:mr-auto`}>
+            Supprimer
+          </button>
+        }
       >
         {fiche.brouillonRestaure && (
           <p className="mb-6 border-l-2 border-or bg-nuit-3 px-4 py-3 text-sm text-ivoire">
@@ -331,6 +366,22 @@ function ModaleDemande({
         <FicheDemande demande={demande} valeur={fiche.valeur} modifier={fiche.modifier} />
       </Modale>
 
+      <ConfirmDialog
+        ouverte={confirmerSuppression}
+        titre="Supprimer définitivement ?"
+        message={
+          <p>
+            La demande de <span className="text-ivoire">{nomComplet(demande)}</span> sera supprimée du back office, avec sa note interne.{" "}
+            <strong className="font-semibold text-erreur">C’est définitif : elle ne pourra pas être récupérée.</strong> Pour la garder sans la
+            suivre, passez-la plutôt en « Perdue ».
+          </p>
+        }
+        libelleConfirmer="Supprimer définitivement"
+        danger
+        enCours={suppressionEnCours}
+        onConfirmer={() => void supprimer()}
+        onAnnuler={() => setConfirmerSuppression(false)}
+      />
       <ConfirmDialog
         ouverte={confirmerFermeture}
         titre="Modification non enregistrée"

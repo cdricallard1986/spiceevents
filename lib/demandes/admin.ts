@@ -165,3 +165,4 @@ export function noteTropLongue(note: string): boolean {
 // --- Réponse de la Server Action (app/admin/(espace)/demandes/actions.ts) ------
 
 export type ResultatSuivi = { ok: true; suivi: SuiviDemande } | { ok: false; message: string };
+export type ResultatSuppressionDemande = { ok: true; id: string } | { ok: false; message: string };

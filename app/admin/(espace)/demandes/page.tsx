@@ -4,7 +4,7 @@ import { sectionDe } from "@/lib/admin/navigation";
 import { LIMITE_CHARGEMENT } from "@/lib/demandes/constantes";
 import { COLONNES_DEMANDE, type Demande } from "@/lib/demandes/types";
 import { GestionDemandes } from "@/components/admin/GestionDemandes";
-import { enregistrerSuiviDemande } from "./actions";
+import { enregistrerSuiviDemande, supprimerDemande } from "./actions";
 import { EnTeteAdmin } from "@/components/admin/EnTeteAdmin";
 
 export const metadata: Metadata = { title: "Demandes" };
@@ -50,7 +50,7 @@ export default async function PageDemandes() {
                 Seules les {LIMITE_CHARGEMENT.toLocaleString("fr-FR")} demandes les plus récentes sont affichées.
               </p>
             )}
-            <GestionDemandes demandesInitiales={demandes} actions={{ enregistrer: enregistrerSuiviDemande }} />
+            <GestionDemandes demandesInitiales={demandes} actions={{ enregistrer: enregistrerSuiviDemande, supprimer: supprimerDemande }} />
           </>
         )}
       </div>
