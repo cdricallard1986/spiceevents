@@ -1,4 +1,4 @@
--- PAS ENCORE APPLIQUÉE : à passer avec la mise en production (la base est commune à dev et au site en ligne).
+-- Appliquée le 26/12/2026, avec la mise en production de la 1.2.3.
 -- Base Supabase partagée avec Nuvio (zqhgkchviwvwaqvwxgmy), seul schéma `spice` du site.
 --
 -- Journal : les 60 liens posés sur « éclairage », « sonorisation », « technique »… menaient
