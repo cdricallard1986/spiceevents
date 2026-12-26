@@ -47,3 +47,14 @@ export const PAGES_FR_SEULEMENT: readonly Chemin[] = ["/journal", "/journal/[slu
 
 /** Chemins sans paramètre (utilisables directement dans un lien). */
 export type CheminStatique = Exclude<Chemin, `${string}[${string}]${string}`>;
+
+const ADRESSES_FR_SEULEMENT = PAGES_FR_SEULEMENT.map((chemin) => {
+  const noms = routing.pathnames[chemin];
+  const adresse = typeof noms === "string" ? noms : noms.fr;
+  return new RegExp(`^${adresse.replace(/\[[^\]]+\]/g, "[^/]+")}/?$`);
+});
+
+/** Adresse (sans `/en`) d’une page qui n’existe qu’en français. */
+export function estAdresseFrSeulement(adresse: string): boolean {
+  return ADRESSES_FR_SEULEMENT.some((motif) => motif.test(adresse));
+}

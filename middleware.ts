@@ -1,10 +1,15 @@
 import type { NextRequest } from "next/server";
 import createMiddleware from "next-intl/middleware";
-import { routing } from "./i18n/routing";
+import { estAdresseFrSeulement, routing } from "./i18n/routing";
 import { decisionAcces, estCheminAdmin } from "./lib/admin/session";
 import { actualiserSession, redirigerAvecCookies } from "./lib/supabase/middleware";
 
 const intl = createMiddleware(routing);
+
+// Pages sans version anglaise (journal, départements, recrutement) : jamais de
+// renvoi vers `/en` selon la langue du navigateur. Il menait à une 404, ou à une
+// boucle de redirections pour le journal (/en/journal/… revient à /journal/…).
+const intlFrSeulement = createMiddleware({ ...routing, localeDetection: false });
 
 /**
  * Deux mondes séparés :
@@ -14,7 +19,7 @@ const intl = createMiddleware(routing);
  */
 export default async function middleware(requete: NextRequest) {
   const { pathname, search } = requete.nextUrl;
-  if (!estCheminAdmin(pathname)) return intl(requete);
+  if (!estCheminAdmin(pathname)) return (estAdresseFrSeulement(pathname) ? intlFrSeulement : intl)(requete);
 
   const session = await actualiserSession(requete);
   const decision = decisionAcces({
