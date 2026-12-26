@@ -15,6 +15,7 @@ import { BandeauPiment } from "@/components/common/BandeauPiment";
 import { BandeauPreuves } from "@/components/common/BandeauPreuves";
 import { CarteOption } from "@/components/common/CarteOption";
 import { EnTetePage } from "@/components/common/EnTetePage";
+import { PagesLocales } from "@/components/common/PagesLocales";
 import { Section } from "@/components/common/Section";
 import { Bouton } from "@/components/ui/Bouton";
 import { Photo } from "@/components/ui/Photo";
@@ -82,6 +83,7 @@ export default async function Accueil({ params }: Props) {
             </Link>
           ))}
         </div>
+        <PagesLocales locale={locale} className="mt-10" />
       </Section>
 
       {/* Le DJ : collage Cédric et platines (jamais deux photos d’un même événement côte à côte) */}

@@ -25,7 +25,14 @@ export const LIENS_PIED: EntreeNav[] = [
   { href: "/journal", cle: "journal", frSeulement: true },
 ];
 
-function pourLangue(liste: EntreeNav[], locale: string): EntreeNav[] {
+/** Pages locales des mariages (noms propres, identiques dans les deux langues) ; les départements n’existent qu’en français. */
+export const PAGES_LOCALES: { href: CheminStatique; nom: string; frSeulement?: boolean }[] = [
+  { href: "/mariages/seine-et-marne", nom: "Seine-et-Marne", frSeulement: true },
+  { href: "/mariages/essonne", nom: "Essonne", frSeulement: true },
+  { href: "/mariages/chateau-de-vauchelles", nom: "Château de Vauchelles" },
+];
+
+function pourLangue<T extends { frSeulement?: boolean }>(liste: T[], locale: string): T[] {
   return liste.filter((e) => locale === "fr" || !e.frSeulement);
 }
 
@@ -35,4 +42,8 @@ export function menuPour(locale: string): EntreeNav[] {
 
 export function liensPiedPour(locale: string): EntreeNav[] {
   return pourLangue(LIENS_PIED, locale);
+}
+
+export function pagesLocalesPour(locale: string) {
+  return pourLangue(PAGES_LOCALES, locale);
 }
