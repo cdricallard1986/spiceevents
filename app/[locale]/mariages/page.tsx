@@ -21,6 +21,7 @@ import { Faq } from "@/components/common/Faq";
 import { GrillePhotos } from "@/components/common/GrillePhotos";
 import { JourneeMariage } from "@/components/common/JourneeMariage";
 import { LogoNuvio } from "@/components/common/LogoNuvio";
+import { PagesLocales } from "@/components/common/PagesLocales";
 import { Section } from "@/components/common/Section";
 import { Bouton, classesBouton } from "@/components/ui/Bouton";
 import { Photo } from "@/components/ui/Photo";
@@ -255,17 +256,7 @@ export default async function PageMariages({ params }: Props) {
         <div className="mt-10 flex flex-wrap gap-x-10 gap-y-4">
           <Bouton href="/faq" variante="lien">{c.faq.lien} →</Bouton>
         </div>
-        {/* Pages locales (liens internes utiles au référencement local) ; Seine-et-Marne et Essonne en français seulement. */}
-        <p className="mt-8 flex flex-wrap items-baseline gap-x-6 gap-y-3 text-sable">
-          <span>{locale === "fr" ? "Nos mariages près de chez vous :" : "Where we play:"}</span>
-          {locale === "fr" && (
-            <>
-              <Bouton href="/mariages/seine-et-marne" variante="lien">Seine-et-Marne</Bouton>
-              <Bouton href="/mariages/essonne" variante="lien">Essonne</Bouton>
-            </>
-          )}
-          <Bouton href="/mariages/chateau-de-vauchelles" variante="lien">Château de Vauchelles</Bouton>
-        </p>
+        <PagesLocales locale={locale} className="mt-8" />
       </Section>
 
       <DerniersArticles locale={locale} surtitre="Journal" titre="Conseils pour *votre mariage*" categories={CATEGORIES_MARIAGE} />

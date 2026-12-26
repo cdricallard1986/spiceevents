@@ -4,12 +4,13 @@ import { setRequestLocale } from "next-intl/server";
 import type { Locale } from "@/i18n/routing";
 import { JOURNAL } from "@/contenu/pages/journal";
 import { articlesLies } from "@/lib/journal/articles";
-import { srcImage } from "@/lib/journal/constantes";
+import { CATEGORIES_MARIAGE, srcImage } from "@/lib/journal/constantes";
 import { articleParSlug, articlesPublies } from "@/lib/journal/lecture";
 import { metadonnees } from "@/lib/seo/metadonnees";
 import { article as donneesArticle, filAriane } from "@/lib/seo/donneesStructurees";
 import { AppelContact } from "@/components/common/AppelContact";
 import { JsonLd } from "@/components/common/JsonLd";
+import { PagesLocales } from "@/components/common/PagesLocales";
 import { Section } from "@/components/common/Section";
 import { CarteArticle } from "@/components/journal/CarteArticle";
 import { EnTeteArticle } from "@/components/journal/EnTeteArticle";
@@ -77,6 +78,7 @@ export default async function PageArticle({ params }: Props) {
           <ContenuArticle document={a.contenu} />
         </div>
         <div className="mx-auto mt-14 max-w-[44rem] border-t border-ligne pt-8">
+          {CATEGORIES_MARIAGE.includes(a.categorie) && <PagesLocales locale={locale} className="mb-8" />}
           <Bouton href="/journal" variante="lien">
             ← {JOURNAL.article.retour}
           </Bouton>

@@ -3,7 +3,7 @@ import { Link } from "@/i18n/navigation";
 import { SITE } from "@/contenu/site";
 import { LienBackOffice } from "./LienBackOffice";
 import { Logo } from "./Logo";
-import { liensPiedPour } from "./navigation";
+import { liensPiedPour, pagesLocalesPour } from "./navigation";
 import { LienWeddingAwards } from "@/components/common/LienWeddingAwards";
 
 export async function PiedDePage() {
@@ -68,6 +68,14 @@ export async function PiedDePage() {
             <li><a href={SITE.reseaux.facebook} className={lien} rel="noopener" target="_blank">Facebook</a></li>
             <li><a href={SITE.reseaux.youtube} className={lien} rel="noopener" target="_blank">YouTube</a></li>
             <li><a href={SITE.reseaux.mariagesNet} className={lien} rel="noopener" target="_blank">Mariages.net</a></li>
+          </ul>
+          <p className={`${titre} mt-10`}>{t("presDeChezVous")}</p>
+          <ul className="flex flex-col gap-2.5">
+            {pagesLocalesPour(locale).map((p) => (
+              <li key={p.href}>
+                <Link href={p.href} className={lien}>{p.nom}</Link>
+              </li>
+            ))}
           </ul>
         </div>
       </div>
